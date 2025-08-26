@@ -1,0 +1,70 @@
+# 📋 API To-Do List con Autenticación Basic Auth
+
+Una API REST completa para gestión de tareas con autenticación Basic Auth, construida con Node.js, Express y MySQL.
+
+##  Características
+
+-  **Operaciones CRUD completas** para tareas
+-  **Autenticación Basic Auth** con usuarios en base de datos
+-  **Base de datos MySQL** con WAMP Server
+-  **Contraseñas encriptadas** con bcrypt
+-  **Manejo de errores** con códigos HTTP apropiados
+-  **Interfaz web frontend** incluida
+
+##  Estructura del Proyecto
+
+
+## ⚙️ Prerrequisitos
+
+- **WAMP Server** instalado y funcionando
+- **Node.js** (versión 14 o superior)
+- **npm** (viene con Node.js)
+- npm install express sqlite2 bcryptjs basic-auth
+
+## 🛠️ Instalación y Configuración
+
+### 1. Navegar al directorio del proyecto
+```bash
+- cd todo-list-api/backend a qui ejecuta npm start o node server.js para que funcione corectamente.
+- abra  http://localhost:3000
+- revisar que WampServer o similar no tenga contrasena
+- Asegúrate de que MySQL no tenga contraseña configurada
+- revisar puerto y cambiar si es necesario en server.js
+
+##Como usar el proyecto
+
+-Una vez ingresen al proyecto pueden registrar un nuevo usuario aparte  del 
+de defecto en este caso el usuario por defecto es:  user@gmail.com y la contrasena es: password
+ -Una vez ingresado puede crear una nueva tarea  guardarla eliminarla e editarla y marcar como completada
+- Todos los usuarios tienen su endpoint individual
+-anexo el script de la base de datos TodoLIST.sql
+.........................................................
+-- Crear tabla de usuarios
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password VARCHAR(100) NOT NULL
+) ENGINE=InnoDB;
+
+-- Insertar usuario por defecto (contraseña: "password")
+INSERT IGNORE INTO users (username, password) VALUES ('user', 'password');
+
+-- Crear tabla de tareas
+CREATE TABLE IF NOT EXISTS tasks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(100) NOT NULL,
+  description TEXT,
+  due_date DATE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  completed TINYINT(1) DEFAULT 0,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+ALTER TABLE users ADD COLUMN email VARCHAR(100) NOT NULL AFTER username;
+ALTER TABLE users MODIFY COLUMN password VARCHAR(255) NOT NULL;
+
+-- Actualizar el usuario existente
+UPDATE users SET email = 'user@example.com' WHERE username = 'user';
+
+-- Ahora las contraseñas se almacenarán encriptadas, así que actualizamos
+UPDATE users SET password = '$2a$10$rOzZRf4oVtmses6kFZcMc.F/hjOc6p.7q1aNDGe/J5vZkrZ6UcDdW' WHERE username = 'user';
